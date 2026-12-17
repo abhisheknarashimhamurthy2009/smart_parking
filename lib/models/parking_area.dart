@@ -9,18 +9,64 @@ enum ParkingBadgeCategory {
 class ParkingArea {
   final String id;
   final String name;
-  final int totalSlots;
-  final int occupiedSlots;
+
+  // Two-wheeler & Four-wheeler split capacities
+  final int twoWheelerTotal;
+  final int twoWheelerOccupied;
+  final int fourWheelerTotal;
+  final int fourWheelerOccupied;
+
+  // EV Charging bays & detailed specs
+  final int evTotal;
+  final int evOccupied;
+  final String evChargerSpec;
+  final String evLocationNote;
+
+  // Reserved slot indicators
+  final int facultyReserved;
+  final int accessibleSlots;
 
   const ParkingArea({
     required this.id,
     required this.name,
-    required this.totalSlots,
-    required this.occupiedSlots,
+    required this.twoWheelerTotal,
+    required this.twoWheelerOccupied,
+    required this.fourWheelerTotal,
+    required this.fourWheelerOccupied,
+    required this.evTotal,
+    required this.evOccupied,
+    required this.evChargerSpec,
+    required this.evLocationNote,
+    required this.facultyReserved,
+    required this.accessibleSlots,
   });
+
+  /// Total capacity across two-wheelers and four-wheelers.
+  int get totalSlots => twoWheelerTotal + fourWheelerTotal;
+
+  /// Total occupied slots across two-wheelers and four-wheelers.
+  int get occupiedSlots => twoWheelerOccupied + fourWheelerOccupied;
 
   /// Number of free parking slots (cannot be negative or exceed totalSlots).
   int get freeSlots => (totalSlots - occupiedSlots).clamp(0, totalSlots);
+
+  /// Free two-wheeler slots.
+  int get twoWheelerFree =>
+      (twoWheelerTotal - twoWheelerOccupied).clamp(0, twoWheelerTotal);
+
+  /// Free four-wheeler slots.
+  int get fourWheelerFree =>
+      (fourWheelerTotal - fourWheelerOccupied).clamp(0, fourWheelerTotal);
+
+  /// Free EV charging spots.
+  int get evFree => (evTotal - evOccupied).clamp(0, evTotal);
+
+  /// Whether at least one EV spot is available.
+  bool get hasEvAvailable => evFree > 0;
+
+  /// EV charging bay availability fraction (0.0 to 1.0).
+  double get evFreeFraction =>
+      evTotal > 0 ? (evFree / evTotal).clamp(0.0, 1.0) : 0.0;
 
   /// Free slots ratio between 0.0 and 1.0.
   double get freeFraction =>
@@ -78,14 +124,30 @@ class ParkingArea {
   ParkingArea copyWith({
     String? id,
     String? name,
-    int? totalSlots,
-    int? occupiedSlots,
+    int? twoWheelerTotal,
+    int? twoWheelerOccupied,
+    int? fourWheelerTotal,
+    int? fourWheelerOccupied,
+    int? evTotal,
+    int? evOccupied,
+    String? evChargerSpec,
+    String? evLocationNote,
+    int? facultyReserved,
+    int? accessibleSlots,
   }) {
     return ParkingArea(
       id: id ?? this.id,
       name: name ?? this.name,
-      totalSlots: totalSlots ?? this.totalSlots,
-      occupiedSlots: occupiedSlots ?? this.occupiedSlots,
+      twoWheelerTotal: twoWheelerTotal ?? this.twoWheelerTotal,
+      twoWheelerOccupied: twoWheelerOccupied ?? this.twoWheelerOccupied,
+      fourWheelerTotal: fourWheelerTotal ?? this.fourWheelerTotal,
+      fourWheelerOccupied: fourWheelerOccupied ?? this.fourWheelerOccupied,
+      evTotal: evTotal ?? this.evTotal,
+      evOccupied: evOccupied ?? this.evOccupied,
+      evChargerSpec: evChargerSpec ?? this.evChargerSpec,
+      evLocationNote: evLocationNote ?? this.evLocationNote,
+      facultyReserved: facultyReserved ?? this.facultyReserved,
+      accessibleSlots: accessibleSlots ?? this.accessibleSlots,
     );
   }
 
@@ -94,6 +156,16 @@ class ParkingArea {
     return {
       'id': id,
       'name': name,
+      'twoWheelerTotal': twoWheelerTotal,
+      'twoWheelerOccupied': twoWheelerOccupied,
+      'fourWheelerTotal': fourWheelerTotal,
+      'fourWheelerOccupied': fourWheelerOccupied,
+      'evTotal': evTotal,
+      'evOccupied': evOccupied,
+      'evChargerSpec': evChargerSpec,
+      'evLocationNote': evLocationNote,
+      'facultyReserved': facultyReserved,
+      'accessibleSlots': accessibleSlots,
       'totalSlots': totalSlots,
       'occupiedSlots': occupiedSlots,
     };
@@ -104,8 +176,16 @@ class ParkingArea {
     return ParkingArea(
       id: docId ?? (map['id'] as String? ?? ''),
       name: map['name'] as String? ?? '',
-      totalSlots: (map['totalSlots'] as num?)?.toInt() ?? 0,
-      occupiedSlots: (map['occupiedSlots'] as num?)?.toInt() ?? 0,
+      twoWheelerTotal: (map['twoWheelerTotal'] as num?)?.toInt() ?? 0,
+      twoWheelerOccupied: (map['twoWheelerOccupied'] as num?)?.toInt() ?? 0,
+      fourWheelerTotal: (map['fourWheelerTotal'] as num?)?.toInt() ?? 0,
+      fourWheelerOccupied: (map['fourWheelerOccupied'] as num?)?.toInt() ?? 0,
+      evTotal: (map['evTotal'] as num?)?.toInt() ?? 0,
+      evOccupied: (map['evOccupied'] as num?)?.toInt() ?? 0,
+      evChargerSpec: map['evChargerSpec'] as String? ?? 'Standard AC',
+      evLocationNote: map['evLocationNote'] as String? ?? 'Near Block Entrance',
+      facultyReserved: (map['facultyReserved'] as num?)?.toInt() ?? 0,
+      accessibleSlots: (map['accessibleSlots'] as num?)?.toInt() ?? 0,
     );
   }
 }

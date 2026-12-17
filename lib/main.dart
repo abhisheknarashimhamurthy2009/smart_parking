@@ -32,21 +32,38 @@ class _SmartParkingAppState extends State<SmartParkingApp> {
   Widget build(BuildContext context) {
     return ParkingProvider(
       service: _parkingService,
-      child: MaterialApp(
-        title: 'Smart Parking – SSIT',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF006688),
-            brightness: Brightness.light,
-          ),
-          appBarTheme: const AppBarTheme(
-            centerTitle: false,
-            elevation: 0,
-          ),
-        ),
-        home: const StudentHomeScreen(),
+      child: ListenableBuilder(
+        listenable: _parkingService,
+        builder: (context, _) {
+          return MaterialApp(
+            title: 'Smart Parking – SSIT',
+            debugShowCheckedModeBanner: false,
+            themeMode: _parkingService.themeMode,
+            theme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF006688),
+                brightness: Brightness.light,
+              ),
+              appBarTheme: const AppBarTheme(
+                centerTitle: false,
+                elevation: 0,
+              ),
+            ),
+            darkTheme: ThemeData(
+              useMaterial3: true,
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF006688),
+                brightness: Brightness.dark,
+              ),
+              appBarTheme: const AppBarTheme(
+                centerTitle: false,
+                elevation: 0,
+              ),
+            ),
+            home: const StudentHomeScreen(),
+          );
+        },
       ),
     );
   }

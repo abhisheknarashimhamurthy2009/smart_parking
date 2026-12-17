@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/parking_area.dart';
 import '../services/parking_service.dart';
 
-/// Admin Screen to adjust occupied parking slots with instant updates.
+/// Admin Screen to adjust total, 2-wheeler, 4-wheeler, and EV occupied slots with instant updates.
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});
 
@@ -29,7 +29,8 @@ class AdminScreen extends StatelessWidget {
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
+                color:
+                    theme.colorScheme.secondaryContainer.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: theme.colorScheme.secondary.withValues(alpha: 0.2),
@@ -45,7 +46,7 @@ class AdminScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Use + and − to update occupied slots. Slots cannot go below 0 or exceed the area total.',
+                      'Adjust total, 2-Wheeler, 4-Wheeler, or EV Charging occupancy. Changes reflect live on Student screens and trigger any active spot alerts.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSecondaryContainer,
                       ),
@@ -127,14 +128,14 @@ class _AdminAreaCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Total Capacity: ${area.totalSlots} | Free: ${area.freeSlots}',
+              'Total: ${area.totalSlots} | Free: ${area.freeSlots} | EV Free: ${area.evFree}/${area.evTotal}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const Divider(height: 24),
+            const Divider(height: 20),
 
-            // Slot Adjustment Controls
+            // Overall Slot Adjustment Controls
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -160,7 +161,6 @@ class _AdminAreaCard extends StatelessWidget {
                 // Decrement (-) and Increment (+) Buttons
                 Row(
                   children: [
-                    // Minus button: never below 0
                     IconButton.filledTonal(
                       tooltip: 'Decrease occupied slots',
                       icon: const Icon(Icons.remove_rounded),
@@ -168,9 +168,7 @@ class _AdminAreaCard extends StatelessWidget {
                           ? () => service.decrementOccupied(area.id)
                           : null,
                     ),
-                    const SizedBox(width: 12),
-
-                    // Occupied number pill
+                    const SizedBox(width: 10),
                     Container(
                       constraints: const BoxConstraints(minWidth: 44),
                       alignment: Alignment.center,
@@ -189,9 +187,7 @@ class _AdminAreaCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-
-                    // Plus button: never above total
+                    const SizedBox(width: 10),
                     IconButton.filled(
                       tooltip: 'Increase occupied slots',
                       icon: const Icon(Icons.add_rounded),
@@ -203,9 +199,115 @@ class _AdminAreaCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+
+            // Granular Category Controls: 2-Wheeler, 4-Wheeler, EV Charging
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                children: [
+                  _CategoryStepperRow(
+                    icon: Icons.two_wheeler_rounded,
+                    label: '2-Wheeler Occupied',
+                    occupied: area.twoWheelerOccupied,
+                    total: area.twoWheelerTotal,
+                    onDecrement: area.twoWheelerOccupied > 0
+                        ? () => service.decrementTwoWheeler(area.id)
+                        : null,
+                    onIncrement: area.twoWheelerOccupied < area.twoWheelerTotal
+                        ? () => service.incrementTwoWheeler(area.id)
+                        : null,
+                  ),
+                  const Divider(height: 8),
+                  _CategoryStepperRow(
+                    icon: Icons.directions_car_rounded,
+                    label: '4-Wheeler Occupied',
+                    occupied: area.fourWheelerOccupied,
+                    total: area.fourWheelerTotal,
+                    onDecrement: area.fourWheelerOccupied > 0
+                        ? () => service.decrementFourWheeler(area.id)
+                        : null,
+                    onIncrement:
+                        area.fourWheelerOccupied < area.fourWheelerTotal
+                            ? () => service.incrementFourWheeler(area.id)
+                            : null,
+                  ),
+                  const Divider(height: 8),
+                  _CategoryStepperRow(
+                    icon: Icons.ev_station_rounded,
+                    label: 'EV Bays Occupied',
+                    occupied: area.evOccupied,
+                    total: area.evTotal,
+                    accentColor: const Color(0xFF00796B),
+                    onDecrement: area.evOccupied > 0
+                        ? () => service.decrementEv(area.id)
+                        : null,
+                    onIncrement: area.evOccupied < area.evTotal
+                        ? () => service.incrementEv(area.id)
+                        : null,
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CategoryStepperRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int occupied;
+  final int total;
+  final Color? accentColor;
+  final VoidCallback? onDecrement;
+  final VoidCallback? onIncrement;
+
+  const _CategoryStepperRow({
+    required this.icon,
+    required this.label,
+    required this.occupied,
+    required this.total,
+    this.accentColor,
+    required this.onDecrement,
+    required this.onIncrement,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final iconColor = accentColor ?? theme.colorScheme.primary;
+
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: iconColor),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            '$label ($occupied/$total)',
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.remove_circle_outline_rounded, size: 22),
+          onPressed: onDecrement,
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.add_circle_outline_rounded, size: 22),
+          onPressed: onIncrement,
+        ),
+      ],
     );
   }
 }
